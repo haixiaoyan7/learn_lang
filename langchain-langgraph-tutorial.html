@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LangChain / LangGraph 从零到高阶实战教程 · 以官方内容为基础 · 中文详解 · 可运行代码示例">
+<title>LangChain & LangGraph 从零到高阶 · 实战教程</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f1;
+  --paper:#ffffff;
+  --ink:#0f1c1a;
+  --muted:#4a5b58;
+  --faint:#8b9a97;
+  --line:#e6e4dc;
+  --line2:#d2cfc3;
+  --brand:#1c3c3c;
+  --accent:#0d9488;
+  --accent2:#10b981;
+  --lime:#c7f24a;
+  --code-bg:#0d1117;
+  --disp:"Inter","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --body:"Inter","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --maxw:1240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);
+  font-size:clamp(.92rem,.3vw+.86rem,1rem);line-height:1.72;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--lime);color:var(--brand)}
+
+/* progress */
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:200;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--lime))}
+
+/* navbar */
+.nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);
+  background:rgba(246,245,241,.82);border-bottom:1px solid var(--line)}
+.nav-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:1rem;
+  padding:.85rem clamp(1rem,3vw,2rem)}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--disp);font-weight:800;
+  letter-spacing:-.02em;font-size:1.02rem}
+.brand .logo{width:2rem;height:2rem;border-radius:.55rem;display:grid;place-items:center;
+  background:var(--brand);color:var(--lime)}
+.brand .logo svg{width:1.15rem;height:1.15rem}
+.brand small{font:600 .62rem/1 var(--mono);color:var(--faint);letter-spacing:.14em;text-transform:uppercase}
+.nav-links{margin-left:auto;display:flex;gap:.3rem;align-items:center}
+.nav-links a{font-weight:600;font-size:.82rem;color:var(--muted);padding:.5rem .7rem;border-radius:.5rem;transition:.18s var(--ease)}
+.nav-links a:hover{color:var(--brand);background:rgba(13,148,136,.09)}
+.nav-links a.cta{background:var(--brand);color:#fff}
+.nav-links a.cta:hover{background:var(--accent)}
+.burger{display:none;margin-left:auto;background:none;border:1px solid var(--line2);border-radius:.5rem;
+  width:2.5rem;height:2.5rem;cursor:pointer;color:var(--brand);align-items:center;justify-content:center}
+.burger svg{width:1.3rem;height:1.3rem}
+
+/* hero */
+.hero{max-width:var(--maxw);margin:0 auto;padding:clamp(2.4rem,6vw,5rem) clamp(1rem,3vw,2rem) clamp(1.6rem,4vw,2.6rem);position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;font:600 .7rem/1 var(--mono);
+  letter-spacing:.1em;text-transform:uppercase;color:var(--accent);
+  background:rgba(13,148,136,.1);border:1px solid rgba(13,148,136,.25);
+  padding:.5rem .8rem;border-radius:2rem;margin-bottom:1.4rem}
+.hero-badge svg{width:.95rem;height:.95rem}
+.hero h1{font-family:var(--disp);font-weight:800;letter-spacing:-.03em;line-height:1.04;
+  font-size:clamp(2.2rem,6.5vw,4.4rem)}
+.hero h1 .g{background:linear-gradient(100deg,var(--accent),var(--accent2) 55%,#059669);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lede{margin-top:1.2rem;max-width:44rem;color:var(--muted);font-size:clamp(1rem,.5vw+.9rem,1.18rem)}
+.hero .lede b{color:var(--ink)}
+.hero-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.9rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:600;font-size:.9rem;
+  padding:.8rem 1.25rem;border-radius:.65rem;border:1px solid var(--line2);background:#fff;color:var(--ink);
+  transition:.2s var(--ease)}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+.btn.primary{background:var(--brand);color:#fff;border-color:transparent}
+.btn.primary:hover{background:var(--accent)}
+.btn svg{width:1.05rem;height:1.05rem}
+.hero-stats{display:flex;flex-wrap:wrap;gap:1.8rem;margin-top:2.4rem;padding-top:1.8rem;border-top:1px solid var(--line)}
+.hero-stats .s b{display:block;font-family:var(--disp);font-weight:800;font-size:1.7rem;letter-spacing:-.02em;color:var(--brand)}
+.hero-stats .s span{font-size:.8rem;color:var(--faint);font-weight:500}
+.hero-flow{margin-top:2.6rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;
+  background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:1rem 1.1rem;
+  box-shadow:0 20px 40px -34px rgba(15,28,26,.6)}
+.hero-flow .n{display:inline-flex;align-items:center;gap:.45rem;font:600 .8rem/1 var(--mono);
+  padding:.55rem .75rem;border-radius:.5rem;background:#f2f4f3;border:1px solid var(--line);color:var(--brand)}
+.hero-flow .n svg{width:1rem;height:1rem;color:var(--accent)}
+.hero-flow .a{color:var(--faint)}.hero-flow .a svg{width:1rem;height:1rem}
+
+/* layout */
+.layout{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:250px 1fr;
+  gap:clamp(1.5rem,3vw,3rem);padding:2rem clamp(1rem,3vw,2rem) 4rem;align-items:start}
+.toc{position:sticky;top:74px;max-height:calc(100vh - 90px);overflow-y:auto;padding-right:.4rem}
+.toc h4{font:700 .66rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:0 0 .8rem .2rem}
+.toc a{display:block;font-size:.83rem;font-weight:500;color:var(--muted);padding:.4rem .7rem;border-radius:.45rem;
+  border-left:2px solid transparent;transition:.15s var(--ease);line-height:1.4}
+.toc a:hover{color:var(--brand);background:rgba(13,148,136,.07)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);background:rgba(13,148,136,.09);font-weight:600}
+.toc .lvl{font:600 .58rem/1 var(--mono);color:var(--faint);margin-right:.4rem}
+.toc .grp{margin-top:1rem;font:700 .62rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);padding:.3rem .7rem}
+
+/* content */
+.content{min-width:0}
+.sec{scroll-margin-top:80px;margin-bottom:clamp(2.4rem,5vw,3.8rem)}
+.sec-head{display:flex;align-items:center;gap:.8rem;margin-bottom:1.1rem;padding-bottom:.9rem;border-bottom:1px solid var(--line)}
+.sec-num{flex:none;width:2.6rem;height:2.6rem;border-radius:.7rem;display:grid;place-items:center;
+  font:800 1rem/1 var(--disp);color:#fff;background:linear-gradient(140deg,var(--brand),var(--accent))}
+.sec-head h2{font-family:var(--disp);font-weight:800;letter-spacing:-.02em;font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.12}
+.sec-head .en{font:600 .66rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:.25rem}
+.sec h3{font-family:var(--disp);font-weight:700;font-size:clamp(1.15rem,2.4vw,1.4rem);letter-spacing:-.01em;
+  margin:2rem 0 .8rem;display:flex;align-items:center;gap:.55rem}
+.sec h3 .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);flex:none}
+.sec h4{font-family:var(--disp);font-weight:700;font-size:1.02rem;margin:1.4rem 0 .6rem}
+.sec p{margin:.7rem 0;color:var(--muted)}
+.sec p b,.sec li b{color:var(--ink);font-weight:700}
+.sec a.link{color:var(--accent);font-weight:600;border-bottom:1px solid rgba(13,148,136,.35)}
+.sec a.link:hover{border-bottom-color:var(--accent)}
+.sec ul,.sec ol{margin:.7rem 0 .7rem 0;padding-left:0;list-style:none;display:grid;gap:.5rem}
+.sec ul li{position:relative;padding-left:1.5rem;color:var(--muted)}
+.sec ul li::before{content:"";position:absolute;left:.25rem;top:.62em;width:.42rem;height:.42rem;border-radius:2px;
+  background:var(--accent);transform:rotate(45deg)}
+.sec ol{counter-reset:st}
+.sec ol li{position:relative;padding-left:2rem;color:var(--muted);counter-increment:st}
+.sec ol li::before{content:counter(st);position:absolute;left:0;top:.05em;width:1.4rem;height:1.4rem;border-radius:.4rem;
+  display:grid;place-items:center;font:700 .72rem/1 var(--mono);color:var(--accent);background:rgba(13,148,136,.12)}
+code{font-family:var(--mono);font-size:.86em;background:rgba(13,148,136,.1);color:#0b6b60;padding:.08em .38em;border-radius:.3rem}
+
+/* code block */
+.code{position:relative;margin:1rem 0;border-radius:.8rem;overflow:hidden;border:1px solid #1f2630;
+  box-shadow:0 18px 40px -30px rgba(15,28,26,.8)}
+.code-top{display:flex;align-items:center;gap:.5rem;background:#161b22;padding:.5rem .8rem;border-bottom:1px solid #21262d}
+.code-top .dots{display:flex;gap:.35rem}
+.code-top .dots i{width:.7rem;height:.7rem;border-radius:50%;display:block}
+.code-top .dots i:nth-child(1){background:#ff5f56}.code-top .dots i:nth-child(2){background:#ffbd2e}.code-top .dots i:nth-child(3){background:#27c93f}
+.code-top .fname{font:500 .72rem/1 var(--mono);color:#7d8590;margin-left:.4rem}
+.code-top .cp{margin-left:auto;cursor:pointer;font:600 .68rem/1 var(--mono);color:#9da7b3;
+  background:#21262d;border:1px solid #30363d;border-radius:.4rem;padding:.35rem .55rem;display:inline-flex;align-items:center;gap:.35rem;transition:.15s}
+.code-top .cp:hover{color:#fff;border-color:var(--accent)}
+.code-top .cp.ok{color:var(--accent2);border-color:var(--accent2)}
+.code-top .cp svg{width:.85rem;height:.85rem}
+.code pre{margin:0;padding:1rem 1.1rem;overflow-x:auto;background:var(--code-bg)}
+.code pre code{background:none;color:#e6edf3;padding:0;font:500 .82rem/1.7 var(--mono);font-size:.82rem}
+.code.sh pre code{color:#c9d1d9}
+
+/* callouts */
+.box{display:flex;gap:.85rem;border-radius:.75rem;padding:.95rem 1.1rem;margin:1.1rem 0;
+  border:1px solid var(--bc,var(--line2));background:var(--bbg,#fff)}
+.box .b-ic{flex:none;width:2rem;height:2rem;border-radius:.5rem;display:grid;place-items:center;color:#fff;background:var(--bc)}
+.box .b-ic svg{width:1.1rem;height:1.1rem}
+.box h5{font:700 .68rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bc);margin-bottom:.35rem}
+.box p{margin:.25rem 0;font-size:.9rem}
+.box.tip{--bc:#0d9488;--bbg:#f0faf8}
+.box.warn{--bc:#d97706;--bbg:#fff9ef}
+.box.info{--bc:#2563eb;--bbg:#f0f5ff}
+.box.key{--bc:#7c3aed;--bbg:#f7f3ff}
+
+/* concept grid */
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));margin:1.2rem 0}
+.gc{background:var(--paper);border:1px solid var(--line);border-radius:.85rem;padding:1.1rem;transition:.22s var(--ease)}
+.gc:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 22px 44px -34px rgba(15,28,26,.5)}
+.gc .ic{width:2.4rem;height:2.4rem;border-radius:.6rem;display:grid;place-items:center;margin-bottom:.7rem;
+  color:var(--accent);background:rgba(13,148,136,.12)}
+.gc .ic svg{width:1.25rem;height:1.25rem}
+.gc h4{font-family:var(--disp);font-weight:700;font-size:1rem;margin-bottom:.3rem}
+.gc p{font-size:.85rem;color:var(--muted);margin:0}
+.gc code{font-size:.8em}
+
+/* table */
+.tbl{overflow-x:auto;margin:1.1rem 0;border:1px solid var(--line);border-radius:.7rem}
+table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:34rem}
+th{text-align:left;font:700 .72rem/1.3 var(--disp);color:var(--brand);background:#eef0ee;padding:.7rem .9rem;border-bottom:1px solid var(--line)}
+td{padding:.65rem .9rem;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+
+/* pipeline visual */
+.viz{background:var(--paper);border:1px solid var(--line);border-radius:.85rem;padding:1.2rem;margin:1.2rem 0;overflow-x:auto}
+.viz-flow{display:flex;align-items:stretch;gap:.5rem;min-width:min-content}
+.viz-node{flex:1;min-width:8rem;text-align:center;background:#f3f5f4;border:1px solid var(--line2);border-radius:.65rem;padding:.85rem .6rem}
+.viz-node .t{font:600 .68rem/1 var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.viz-node .m{font-family:var(--disp);font-weight:700;font-size:.92rem;margin:.35rem 0 .15rem}
+.viz-node .d{font-size:.72rem;color:var(--faint)}
+.viz-arr{display:grid;place-items:center;color:var(--faint);flex:none}
+.viz-arr svg{width:1.3rem;height:1.3rem}
+
+/* footer */
+footer{background:var(--brand);color:#cfe0dc}
+.foot-in{max-width:var(--maxw);margin:0 auto;padding:2.6rem clamp(1rem,3vw,2rem)}
+.foot-in h3{font-family:var(--disp);font-weight:800;color:#fff;font-size:1.5rem;letter-spacing:-.02em}
+.foot-in p{margin:.7rem 0;max-width:36rem;color:#a9c4bd;font-size:.9rem}
+.foot-links{display:flex;flex-wrap:wrap;gap:1.4rem;margin:1.4rem 0;font-size:.85rem}
+.foot-links a{color:var(--lime);font-weight:600}
+.foot-bot{border-top:1px solid rgba(255,255,255,.12);margin-top:1.6rem;padding-top:1.2rem;
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;font:500 .74rem/1.6 var(--mono);color:#89a49d}
+
+/* to top */
+.top{position:fixed;right:1.4rem;bottom:1.4rem;width:2.9rem;height:2.9rem;border-radius:.8rem;z-index:90;
+  background:var(--brand);color:var(--lime);border:none;cursor:pointer;display:grid;place-items:center;
+  opacity:0;pointer-events:none;transition:.25s var(--ease);box-shadow:0 14px 30px -12px rgba(15,28,26,.7)}
+.top.on{opacity:1;pointer-events:auto}
+.top:hover{background:var(--accent);color:#fff}
+.top svg{width:1.3rem;height:1.3rem}
+.toast{position:fixed;left:50%;bottom:1.6rem;transform:translate(-50%,180%);z-index:120;background:var(--brand);color:#fff;
+  padding:.7rem 1.1rem;border-radius:.6rem;font:600 .82rem/1 var(--body);display:flex;align-items:center;gap:.5rem;
+  transition:transform .32s var(--ease)}
+.toast.on{transform:translate(-50%,0)}
+.toast svg{width:1rem;height:1rem;color:var(--lime)}
+
+/* interview: FAQ accordion */
+.faq{display:grid;gap:.6rem;margin:1.1rem 0}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:.7rem;overflow:hidden;transition:.2s var(--ease)}
+.faq details[open]{border-color:var(--accent);box-shadow:0 18px 40px -34px rgba(15,28,26,.5)}
+.faq summary{cursor:pointer;list-style:none;padding:.85rem 1rem;display:flex;align-items:center;gap:.7rem;font-weight:600;color:var(--ink);font-size:.92rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .q{flex:none;width:1.7rem;height:1.7rem;border-radius:.45rem;display:grid;place-items:center;font:800 .68rem/1 var(--mono);color:#fff;background:linear-gradient(140deg,var(--brand),var(--accent))}
+.faq summary .chev{margin-left:auto;color:var(--faint);transition:.2s var(--ease);flex:none}
+.faq summary .chev svg{width:1.1rem;height:1.1rem;display:block}
+.faq details[open] summary .chev{transform:rotate(180deg);color:var(--accent)}
+.faq details[open] summary{color:var(--accent)}
+.faq .a{padding:.2rem 1rem 1rem 3.4rem;color:var(--muted);font-size:.89rem;border-top:1px solid var(--line)}
+.faq .a p{margin:.5rem 0}
+.faq .a code{font-size:.84em}
+.faq .a ul{margin:.4rem 0}
+.faq .a b{color:var(--ink)}
+
+/* interview: real-question quote cards */
+.quotes{display:grid;gap:.65rem;margin:1.1rem 0}
+.quote{background:#fbfaf7;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:.5rem;padding:.75rem .95rem}
+.quote p{margin:0;color:var(--ink);font-size:.9rem}
+.quote p::before{content:"“";color:var(--accent);font-weight:800;margin-right:.1rem}
+.quote p::after{content:"”";color:var(--accent);font-weight:800}
+.quote .src{display:inline-flex;align-items:center;gap:.4rem;margin-top:.55rem;font:600 .7rem/1 var(--mono);color:var(--faint)}
+
+/* company tags */
+.tag{display:inline-flex;align-items:center;gap:.3rem;font:700 .64rem/1 var(--mono);color:#fff;
+  background:var(--brand);padding:.32rem .5rem;border-radius:.35rem;letter-spacing:.03em;white-space:nowrap}
+.tag.mt{background:#f5b100;color:#3a2c00}
+.tag.wy{background:#c81623}
+.tag.big{background:#6366f1}
+.tag.cy{background:#0d9488}
+.tag.nx{background:#334155}
+
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr}
+  .toc{display:none}
+  .nav-links{display:none}
+  .burger{display:inline-flex}
+  .nav-links.open{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;
+    background:var(--paper);border-bottom:1px solid var(--line);padding:.7rem;gap:.2rem}
+  .nav-links.open a{padding:.7rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>
+      LangChain<span style="color:var(--accent)">·</span>LangGraph
+      <small>Tutorial</small>
+    </a>
+    <div class="nav-links" id="navlinks">
+      <a href="#start">从零开始</a>
+      <a href="#lcel">核心链</a>
+      <a href="#rag">RAG</a>
+      <a href="#langgraph">LangGraph</a>
+      <a href="#advanced">高阶</a>
+      <a href="#interview">面试</a>
+      <a class="cta" href="https://python.langchain.com" target="_blank" rel="noopener">官方文档 ↗</a>
+    </div>
+    <button class="burger" id="burger" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <span class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>从零到高阶 · 中文实战教程</span>
+  <h1>用 <span class="g">LangChain &amp; LangGraph</span><br>构建能思考、会行动的 AI 应用</h1>
+  <p class="lede">
+    LangChain 让你用<b>可组合的模块</b>快速拼出 LLM 应用；LangGraph 用<b>图与状态机</b>为长时间运行、带循环与人类介入的智能体提供底层控制力。
+    本教程以官方内容为基础，从环境搭建一路讲到生产级多智能体系统，每一节都配可运行的 Python 代码。
+  </p>
+  <div class="hero-actions">
+    <a class="btn primary" href="#start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>开始学习</a>
+    <a class="btn" href="#langgraph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>直达 LangGraph</a>
+  </div>
+  <div class="hero-stats">
+    <div class="s"><b>10</b><span>循序渐进的章节</span></div>
+    <div class="s"><b>40+</b><span>可运行代码示例</span></div>
+    <div class="s"><b>0→⭐⭐⭐</b><span>入门到高阶</span></div>
+    <div class="s"><b>Python</b><span>示例语言</span></div>
+  </div>
+  <div class="hero-flow">
+    <span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H5.2L4 17z"/></svg>Prompt</span>
+    <span class="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>Model</span>
+    <span class="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Parser</span>
+    <span class="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>Graph</span>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ============ TOC ============ -->
+  <aside class="toc">
+    <h4>目录</h4>
+    <nav id="toc">
+      <div class="grp">基础 · 从零</div>
+      <a href="#intro"><span class="lvl">00</span>生态全景</a>
+      <a href="#start"><span class="lvl">01</span>环境与第一个调用</a>
+      <a href="#prompt"><span class="lvl">02</span>提示词模板</a>
+      <a href="#lcel"><span class="lvl">03</span>LCEL 表达式链</a>
+      <div class="grp">进阶 · 会用工具</div>
+      <a href="#tools"><span class="lvl">04</span>工具与函数调用</a>
+      <a href="#rag"><span class="lvl">05</span>RAG 检索增强</a>
+      <a href="#memory"><span class="lvl">06</span>记忆与多轮对话</a>
+      <div class="grp">高阶 · LangGraph</div>
+      <a href="#langgraph"><span class="lvl">07</span>LangGraph 状态图</a>
+      <a href="#agent"><span class="lvl">08</span>智能体与循环</a>
+      <a href="#advanced"><span class="lvl">09</span>持久化·人类介入·多智能体</a>
+      <a href="#prod"><span class="lvl">10</span>可观测·评估·部署</a>
+      <div class="grp">面试 · 冲刺</div>
+      <a href="#interview"><span class="lvl">11</span>面试高频与真题</a>
+    </nav>
+  </aside>
+
+  <!-- ============ CONTENT ============ -->
+  <main class="content">
+
+  <!-- 00 生态全景 -->
+  <section class="sec" id="intro">
+    <div class="sec-head">
+      <div class="sec-num">00</div>
+      <div><h2>生态全景：谁负责什么</h2><div class="en">The LangChain Ecosystem</div></div>
+    </div>
+    <p>初学者最容易被一堆名字绕晕。其实整个体系围绕一件事：<b>把 LLM 从一次性问答，变成可靠、可观测、可部署的应用</b>。它们分工如下：</p>
+    <div class="grid">
+      <div class="gc">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <h4>LangChain</h4>
+        <p>标准化的<b>模型、提示词、工具、检索</b>接口与可组合的链（LCEL）。快速搭建，随处替换模型供应商。</p>
+      </div>
+      <div class="gc">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></div>
+        <h4>LangGraph</h4>
+        <p>用<b>状态图</b>编排复杂智能体：循环、分支、持久化、人类介入、多智能体协作，生产可控。</p>
+      </div>
+      <div class="gc">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h4>LangSmith</h4>
+        <p>贯穿全生命周期的<b>可观测性、追踪、评估</b>平台。看清每一步 token、延迟、工具调用与失败原因。</p>
+      </div>
+      <div class="gc">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+        <h4>Deployment / Deep Agents</h4>
+        <p>把长时间运行的智能体<b>部署上线</b>，或用 <code>deepagents</code> 构建能规划、能用子智能体的自治系统。</p>
+      </div>
+    </div>
+    <div class="box key">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+      <div>
+        <h5>心智模型</h5>
+        <p><b>LangChain 管「组件」，LangGraph 管「流程」，LangSmith 管「看得见」。</b> 简单任务用 LangChain 的链就够；一旦需要「思考—行动—再思考」的循环、需要中途暂停等人确认、或需要多个智能体协作，就交给 LangGraph。</p>
+      </div>
+    </div>
+    <p>官方的应用生命周期可以概括为：<b>Build → Test → Deploy → Monitor → Iterate</b>（参考 <a class="link" href="https://www.langchain.com/" target="_blank" rel="noopener">langchain.com</a>）。本教程沿着这条主线，从 Build 一直讲到 Monitor。</p>
+  </section>
+
+  <!-- 01 环境 -->
+  <section class="sec" id="start">
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <div><h2>环境搭建与第一个模型调用</h2><div class="en">Setup &amp; Your First Call</div></div>
+    </div>
+    <p>先把环境准备好。推荐 Python 3.10+，用虚拟环境隔离依赖。</p>
+    <div class="code sh" data-file="终端 · bash">
+<pre><code class="language-bash">python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+
+# 核心包 + 一个模型供应商（这里以 OpenAI 为例）+ LangGraph
+pip install -U langchain langchain-openai langgraph langsmith</code></pre>
+    </div>
+    <p>设置 API Key（以及可选的 LangSmith 追踪）。把它们写进环境变量，<b>不要硬编码到代码里</b>。</p>
+    <div class="code sh" data-file="终端 · 环境变量">
+<pre><code class="language-bash">export OPENAI_API_KEY="sk-..."
+
+# 可选：打开 LangSmith 全链路追踪（强烈推荐，调试神器）
+export LANGSMITH_TRACING="true"
+export LANGSMITH_API_KEY="lsv2_..."</code></pre>
+    </div>
+
+    <h3><span class="dot"></span>Hello, Chat Model</h3>
+    <p>LangChain 用统一的 <b>Chat Model</b> 抽象封装各家模型。最推荐的写法是 <code>init_chat_model</code>——一行代码切换供应商，业务代码不用改。</p>
+    <div class="code" data-file="hello.py">
+<pre><code class="language-python">from langchain.chat_models import init_chat_model
+
+# provider 只需换字符串：openai / anthropic / google_genai / ollama ...
+model = init_chat_model("gpt-4o-mini", model_provider="openai", temperature=0)
+
+resp = model.invoke("用一句话解释什么是大语言模型")
+print(resp.content)</code></pre>
+    </div>
+    <div class="box tip">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      <div><h5>可替换性是核心卖点</h5><p>把 <code>"gpt-4o-mini"</code> 换成 <code>"claude-3-5-sonnet-latest"</code>（并 <code>pip install langchain-anthropic</code>），下游所有代码零改动。这就是 LangChain 「标准接口」的价值。</p></div>
+    </div>
+
+    <h3><span class="dot"></span>消息（Messages）：对话的基本单位</h3>
+    <p>Chat 模型的输入其实是一个<b>消息列表</b>。三种最常用的角色：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>消息类型</th><th>角色</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>SystemMessage</code></td><td>system</td><td>设定人设、规则、输出格式的全局指令</td></tr>
+        <tr><td><code>HumanMessage</code></td><td>user</td><td>用户的输入</td></tr>
+        <tr><td><code>AIMessage</code></td><td>assistant</td><td>模型的回复（也用于回放历史）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code" data-file="messages.py">
+<pre><code class="language-python">from langchain_core.messages import SystemMessage, HumanMessage
+
+messages = [
+    SystemMessage("你是一位严谨的中文技术翻译，只输出译文。"),
+    HumanMessage("Translate: LangGraph gives you low-level control over agents."),
+]
+
+resp = model.invoke(messages)
+print(resp.content)   # -> LangGraph 让你对智能体拥有底层控制力。
+
+# 也可以用更简洁的元组写法
+model.invoke([("system", "你是助手"), ("human", "你好")])</code></pre>
+    </div>
+
+    <h3><span class="dot"></span>流式输出</h3>
+    <p>想要打字机效果？把 <code>invoke</code> 换成 <code>stream</code>，逐块拿到 token。</p>
+    <div class="code" data-file="stream.py">
+<pre><code class="language-python">for chunk in model.stream("写一首关于秋天的短诗"):
+    print(chunk.content, end="", flush=True)</code></pre>
+    </div>
+  </section>
+
+  <!-- 02 提示词 -->
+  <section class="sec" id="prompt">
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <div><h2>提示词模板：把变量抽出来</h2><div class="en">Prompt Templates</div></div>
+    </div>
+    <p>把 prompt 写死在字符串里无法复用。<code>ChatPromptTemplate</code> 让你用占位符定义模板，运行时再填入变量——这是所有可维护应用的第一步。</p>
+    <div class="code" data-file="prompt.py">
+<pre><code class="language-python">from langchain_core.prompts import ChatPromptTemplate
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "你是一位{style}的助手，用{language}回答。"),
+    ("human", "{question}"),
+])
+
+# 填入变量，得到真正的消息列表
+messages = prompt.invoke({
+    "style": "幽默风趣",
+    "language": "中文",
+    "question": "什么是向量数据库？",
+})
+
+print(model.invoke(messages).content)</code></pre>
+    </div>
+
+    <div class="box info">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg></div>
+      <div><h5>占位符进阶</h5><p>用 <code>MessagesPlaceholder("history")</code> 可以在模板中间插入一整段历史消息列表——这是做多轮对话（见第 06 节）的关键拼图。</p></div>
+    </div>
+
+    <h3><span class="dot"></span>输出解析器：把文本变成结构</h3>
+    <p>模型默认返回 <code>AIMessage</code>。用 <b>输出解析器</b> 可以把它变成纯字符串，或直接解析成 Python 对象。</p>
+    <div class="code" data-file="parser.py">
+<pre><code class="language-python">from langchain_core.output_parsers import StrOutputParser
+
+parser = StrOutputParser()
+text = parser.invoke(model.invoke("你好"))   # -> 直接是 str，不再是 AIMessage</code></pre>
+    </div>
+    <p>需要结构化数据（如 JSON / Pydantic 对象）时，最稳的方式是 <code>with_structured_output</code>，它底层用模型的函数调用能力保证格式正确：</p>
+    <div class="code" data-file="structured.py">
+<pre><code class="language-python">from pydantic import BaseModel, Field
+
+class Movie(BaseModel):
+    title: str = Field(description="电影名")
+    year: int = Field(description="上映年份")
+    rating: float = Field(description="评分 0-10")
+
+structured_model = model.with_structured_output(Movie)
+movie = structured_model.invoke("推荐一部克里斯托弗·诺兰的科幻电影")
+print(movie.title, movie.year, movie.rating)   # -> 直接是 Movie 对象</code></pre>
+    </div>
+  </section>
+
+  <!-- 03 LCEL -->
+  <section class="sec" id="lcel">
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <div><h2>LCEL：用管道符把组件串起来</h2><div class="en">LangChain Expression Language</div></div>
+    </div>
+    <p>LCEL 是 LangChain 的灵魂。任何组件都实现了统一的 <b>Runnable</b> 接口（都有 <code>invoke / stream / batch</code>），于是你能用 <code>|</code> 管道符像搭乐高一样把它们拼成「链」。</p>
+    <div class="viz"><div class="viz-flow">
+      <div class="viz-node"><div class="t">Input</div><div class="m">dict</div><div class="d">{"topic": ...}</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="viz-node"><div class="t">Prompt</div><div class="m">模板填充</div><div class="d">-> messages</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="viz-node"><div class="t">Model</div><div class="m">LLM 推理</div><div class="d">-> AIMessage</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="viz-node"><div class="t">Parser</div><div class="m">解析</div><div class="d">-> str</div></div>
+    </div></div>
+    <div class="code" data-file="chain.py">
+<pre><code class="language-python">from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+
+prompt = ChatPromptTemplate.from_template("给我讲一个关于 {topic} 的冷笑话")
+
+# 一行组装：prompt -> model -> parser
+chain = prompt | model | StrOutputParser()
+
+print(chain.invoke({"topic": "程序员"}))</code></pre>
+    </div>
+
+    <div class="box key">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H5.2L4 17z"/></svg></div>
+      <div><h5>免费得到的能力</h5><p>组装成链后，你自动获得：<code>chain.stream()</code> 流式、<code>chain.batch([...])</code> 批处理与并发、<code>await chain.ainvoke()</code> 异步，以及自动的 LangSmith 追踪。<b>写一次，全都有。</b></p></div>
+    </div>
+
+    <h3><span class="dot"></span>并行与自定义逻辑</h3>
+    <p>用 <code>RunnableParallel</code> 同时跑多条分支，用 <code>RunnableLambda</code> 插入任意 Python 函数。</p>
+    <div class="code" data-file="parallel.py">
+<pre><code class="language-python">from langchain_core.runnables import RunnableParallel, RunnableLambda
+
+joke = ChatPromptTemplate.from_template("讲个关于{topic}的笑话") | model | StrOutputParser()
+fact = ChatPromptTemplate.from_template("说一个关于{topic}的冷知识") | model | StrOutputParser()
+
+# 两条链并行执行，结果合并成 dict
+parallel = RunnableParallel(joke=joke, fact=fact)
+result = parallel.invoke({"topic": "章鱼"})
+print(result["joke"], "\n---\n", result["fact"])
+
+# 自定义步骤
+upper = RunnableLambda(lambda x: x.upper())
+(joke | upper).invoke({"topic": "cat"})</code></pre>
+    </div>
+  </section>
+
+  <!-- 04 工具 -->
+  <section class="sec" id="tools">
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <div><h2>工具调用：让模型「动手」</h2><div class="en">Tools &amp; Function Calling</div></div>
+    </div>
+    <p>模型本身只会生成文本，不会查天气、算数学、调 API。<b>工具（Tool）</b> 就是你交给模型的一组函数：模型决定<b>何时调用、传什么参数</b>，你的代码负责执行并把结果喂回去。</p>
+    <div class="code" data-file="tools.py">
+<pre><code class="language-python">from langchain_core.tools import tool
+
+@tool
+def get_weather(city: str) -> str:
+    """查询某个城市的当前天气。"""
+    # 真实项目里这里会调用天气 API
+    return f"{city}现在晴，26°C。"
+
+@tool
+def add(a: int, b: int) -> int:
+    """计算两个整数之和。"""
+    return a + b
+
+# 把工具「绑定」到模型上
+model_with_tools = model.bind_tools([get_weather, add])
+
+resp = model_with_tools.invoke("北京天气怎么样？顺便算一下 12 + 30")
+print(resp.tool_calls)
+# -> [{'name': 'get_weather', 'args': {'city': '北京'}, 'id': '...'},
+#     {'name': 'add', 'args': {'a': 12, 'b': 30}, 'id': '...'}]</code></pre>
+    </div>
+    <div class="box warn">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4.5M12 17.6h.01"/></svg></div>
+      <div><h5>关键：模型不会真的执行工具</h5><p><code>bind_tools</code> 之后，模型只会返回「我想调用哪个工具、参数是什么」（即 <code>tool_calls</code>）。<b>真正执行是你的代码的责任</b>。下面是完整的手动回路。</p></div>
+    </div>
+    <div class="code" data-file="tool_loop.py">
+<pre><code class="language-python">from langchain_core.messages import HumanMessage, ToolMessage
+
+tools_by_name = {"get_weather": get_weather, "add": add}
+messages = [HumanMessage("上海天气如何？")]
+
+ai_msg = model_with_tools.invoke(messages)
+messages.append(ai_msg)
+
+# 逐个执行模型请求的工具，把结果作为 ToolMessage 追加回去
+for call in ai_msg.tool_calls:
+    result = tools_by_name[call["name"]].invoke(call["args"])
+    messages.append(ToolMessage(result, tool_call_id=call["id"]))
+
+# 再让模型基于工具结果给出自然语言回答
+final = model_with_tools.invoke(messages)
+print(final.content)   # -> 上海现在晴，26°C。</code></pre>
+    </div>
+    <p>这个「模型请求 → 执行工具 → 结果回喂 → 再推理」的循环，正是<b>智能体</b>的雏形。手写一遍你就理解了本质；而在真实项目里，我们会用 LangGraph 把这个循环变得健壮、可持久、可观测（见第 08 节）。</p>
+  </section>
+
+  <!-- 05 RAG -->
+  <section class="sec" id="rag">
+    <div class="sec-head">
+      <div class="sec-num">05</div>
+      <div><h2>RAG：让模型「读你的文档」</h2><div class="en">Retrieval-Augmented Generation</div></div>
+    </div>
+    <p>模型不知道你的私有数据，也会对新知识「胡编」。RAG 的思路：<b>先从你的知识库检索相关片段，再把它们塞进提示词</b>，让模型基于真实资料回答。</p>
+    <div class="viz"><div class="viz-flow">
+      <div class="viz-node"><div class="t">1 Load</div><div class="m">加载文档</div><div class="d">PDF/网页/DB</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="viz-node"><div class="t">2 Split</div><div class="m">切块</div><div class="d">chunks</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="viz-node"><div class="t">3 Embed</div><div class="m">向量化入库</div><div class="d">vector store</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="viz-node"><div class="t">4 Retrieve</div><div class="m">检索+生成</div><div class="d">answer</div></div>
+    </div></div>
+
+    <h4>① 加载与切分</h4>
+    <div class="code" data-file="rag_split.py">
+<pre><code class="language-python">from langchain_community.document_loaders import WebBaseLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+docs = WebBaseLoader("https://www.langchain.com/").load()
+
+splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
+chunks = splitter.split_documents(docs)
+print(f"切成了 {len(chunks)} 块")</code></pre>
+    </div>
+
+    <h4>② 向量化并入库</h4>
+    <div class="code" data-file="rag_store.py">
+<pre><code class="language-python">from langchain_openai import OpenAIEmbeddings
+from langchain_core.vectorstores import InMemoryVectorStore
+
+embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+vector_store = InMemoryVectorStore(embeddings)
+vector_store.add_documents(chunks)
+
+# 语义检索：找出最相关的 4 块
+retriever = vector_store.as_retriever(search_kwargs={"k": 4})</code></pre>
+    </div>
+    <div class="box tip">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      <div><h5>生产环境换向量库</h5><p><code>InMemoryVectorStore</code> 适合学习。上线换成 <code>Chroma</code>、<code>PGVector</code>、<code>Pinecone</code>、<code>Milvus</code> 等——接口一致，只换这一行。</p></div>
+    </div>
+
+    <h4>③ 组装 RAG 链</h4>
+    <div class="code" data-file="rag_chain.py">
+<pre><code class="language-python">from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnablePassthrough
+from langchain_core.output_parsers import StrOutputParser
+
+prompt = ChatPromptTemplate.from_template(
+    "只根据下面的上下文回答问题，如果上下文没有答案就说不知道。\n\n"
+    "上下文：\n{context}\n\n问题：{question}"
+)
+
+def format_docs(docs):
+    return "\n\n".join(d.page_content for d in docs)
+
+rag_chain = (
+    {"context": retriever | format_docs, "question": RunnablePassthrough()}
+    | prompt
+    | model
+    | StrOutputParser()
+)
+
+print(rag_chain.invoke("LangChain 的核心产品有哪些？"))</code></pre>
+    </div>
+    <p>这条链里，<code>question</code> 原样透传，同时被送去检索得到 <code>context</code>，两者一起填进模板。<b>这就是最经典的 RAG 骨架</b>；后面进阶的做法（重排序、多查询、带引用溯源）都是在此之上加节点，用 LangGraph 编排会更清晰。</p>
+  </section>
+
+  <!-- 06 记忆 -->
+  <section class="sec" id="memory">
+    <div class="sec-head">
+      <div class="sec-num">06</div>
+      <div><h2>记忆：让对话「记得住」</h2><div class="en">Memory &amp; Conversation</div></div>
+    </div>
+    <p>LLM 调用本身是<b>无状态</b>的——它不记得上一句。要做多轮对话，你必须每次把历史消息一起传进去。手动拼接很繁琐，思路是维护一个消息列表并配合 <code>MessagesPlaceholder</code>。</p>
+    <div class="code" data-file="memory.py">
+<pre><code class="language-python">from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.messages import HumanMessage, AIMessage
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "你是一位耐心的编程老师。"),
+    MessagesPlaceholder("history"),   # 历史消息插在这里
+    ("human", "{input}"),
+])
+chain = prompt | model
+
+history = []                          # 手动维护的会话历史
+def chat(user_input: str) -> str:
+    resp = chain.invoke({"history": history, "input": user_input})
+    history.extend([HumanMessage(user_input), AIMessage(resp.content)])
+    return resp.content
+
+print(chat("我叫小明"))
+print(chat("我叫什么名字？"))          # -> 你叫小明</code></pre>
+    </div>
+    <div class="box info">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg></div>
+      <div><h5>手动维护 vs 自动持久化</h5><p>上面这种「自己存 list」适合单进程 demo。生产环境要按用户 / 会话隔离、要跨重启保留、要支持并发——这正是 <b>LangGraph 的 checkpointer</b> 要解决的（见第 09 节）。它把「记忆」升级成了「持久化的图状态」。</p></div>
+    </div>
+  </section>
+
+  <!-- 07 LangGraph -->
+  <section class="sec" id="langgraph">
+    <div class="sec-head">
+      <div class="sec-num">07</div>
+      <div><h2>LangGraph：把应用画成一张图</h2><div class="en">The State Graph</div></div>
+    </div>
+    <p>当流程出现<b>循环、条件分支、需要中途暂停</b>时，线性的 LCEL 链就不够用了。LangGraph 把应用建模成一张<b>有向图</b>：</p>
+    <div class="grid">
+      <div class="gc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg></div><h4>State 状态</h4><p>一个贯穿全程的共享数据结构（通常是 <code>TypedDict</code>），每个节点读它、更新它。</p></div>
+      <div class="gc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><h4>Node 节点</h4><p>一个普通 Python 函数，接收 state、返回要更新的字段。这里放你的业务逻辑。</p></div>
+      <div class="gc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><h4>Edge 边</h4><p>决定执行顺序。可以是固定的，也可以是<b>条件边</b>（根据 state 动态选择下一步）。</p></div>
+    </div>
+
+    <h3><span class="dot"></span>最小可运行的图</h3>
+    <div class="code" data-file="graph_basic.py">
+<pre><code class="language-python">from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+
+# 1) 定义共享状态
+class State(TypedDict):
+    topic: str
+    joke: str
+
+# 2) 定义节点（普通函数，返回要更新的字段）
+def write_joke(state: State):
+    resp = model.invoke(f"讲一个关于 {state['topic']} 的一句话笑话")
+    return {"joke": resp.content}
+
+# 3) 搭图：连接节点与边
+builder = StateGraph(State)
+builder.add_node("write_joke", write_joke)
+builder.add_edge(START, "write_joke")
+builder.add_edge("write_joke", END)
+
+graph = builder.compile()
+
+# 4) 运行：传入初始 state
+result = graph.invoke({"topic": "猫"})
+print(result["joke"])</code></pre>
+    </div>
+
+    <h3><span class="dot"></span>条件边与循环：图真正的威力</h3>
+    <p>下面是一个「打分—不够好就重写」的<b>自我改进循环</b>，展示条件边如何构成 cycle。</p>
+    <div class="viz"><div class="viz-flow">
+      <div class="viz-node"><div class="t">node</div><div class="m">generate</div><div class="d">生成草稿</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="viz-node"><div class="t">node</div><div class="m">grade</div><div class="d">打分</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+      <div class="viz-node" style="border-color:var(--accent)"><div class="t">条件边</div><div class="m">够好? </div><div class="d">是→END / 否→回 generate</div></div>
+    </div></div>
+    <div class="code" data-file="graph_loop.py">
+<pre><code class="language-python">from typing import TypedDict, Literal
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict):
+    topic: str
+    draft: str
+    score: int
+
+def generate(state: State):
+    resp = model.invoke(f"围绕「{state['topic']}」写一句广告语")
+    return {"draft": resp.content}
+
+def grade(state: State):
+    # 让模型给草稿打 1-10 分
+    resp = model.invoke(f"给这句广告语打分(只回数字1-10)：{state['draft']}")
+    return {"score": int("".join(filter(str.isdigit, resp.content)) or 0)}
+
+# 条件函数：返回下一个节点的名字
+def route(state: State) -> Literal["generate", END]:
+    return END if state["score"] >= 8 else "generate"
+
+builder = StateGraph(State)
+builder.add_node("generate", generate)
+builder.add_node("grade", grade)
+builder.add_edge(START, "generate")
+builder.add_edge("generate", "grade")
+builder.add_conditional_edges("grade", route)   # 分数够高就结束，否则重写
+
+graph = builder.compile()
+print(graph.invoke({"topic": "环保水杯"})["draft"])</code></pre>
+    </div>
+    <div class="box key">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></div>
+      <div><h5>为什么这很重要</h5><p>「生成→评估→修正」的循环，是 Agentic 工作流的核心模式。用 LCEL 你几乎无法优雅表达循环，而 LangGraph 天生就是为它设计的。</p></div>
+    </div>
+  </section>
+
+  <!-- 08 智能体 -->
+  <section class="sec" id="agent">
+    <div class="sec-head">
+      <div class="sec-num">08</div>
+      <div><h2>智能体：思考—行动—观察的循环</h2><div class="en">Building Agents</div></div>
+    </div>
+    <p>还记得第 04 节手写的工具循环吗？智能体（Agent）就是把它<b>自动化并放进图里</b>：模型决定调用工具 → 执行工具 → 结果回喂 → 模型再决定，直到它认为可以给出最终答案。这个模式叫 <b>ReAct</b>。</p>
+
+    <h3><span class="dot"></span>用预制智能体，一行搞定</h3>
+    <p>LangChain / LangGraph 提供了开箱即用的 ReAct 智能体，帮你把整个循环、工具执行、状态管理都封装好。</p>
+    <div class="code" data-file="agent_prebuilt.py">
+<pre><code class="language-python">from langchain_core.tools import tool
+
+@tool
+def get_weather(city: str) -> str:
+    """查询城市天气。"""
+    return f"{city}：晴，26°C"
+
+@tool
+def search_flights(city: str) -> str:
+    """查询飞往某城市的航班。"""
+    return f"飞往{city}的航班：CA1234 08:00 出发"
+
+# 方式 A：LangGraph 预制 ReAct 智能体（经典写法）
+from langgraph.prebuilt import create_react_agent
+
+agent = create_react_agent(model, tools=[get_weather, search_flights])
+
+result = agent.invoke({
+    "messages": [("human", "我想去三亚，帮我看看天气和航班")]
+})
+print(result["messages"][-1].content)</code></pre>
+    </div>
+    <div class="box info">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg></div>
+      <div><h5>新旧 API 说明</h5><p>在 <b>LangChain 1.0</b> 中推荐使用 <code>from langchain.agents import create_agent</code>（更高层、带中间件）；而 <code>langgraph.prebuilt.create_react_agent</code> 仍然可用且更贴近底层。两者理念一致，本教程以后者演示原理。</p></div>
+    </div>
+
+    <h3><span class="dot"></span>手写 ReAct 图：理解内部机制</h3>
+    <p>为了真正理解智能体，我们用 LangGraph 亲手搭一个。核心是两个节点 + 一条条件边：<b>模型节点</b> 决定做什么，<b>工具节点</b> 执行，条件边判断「还要不要继续调工具」。</p>
+    <div class="code" data-file="agent_manual.py">
+<pre><code class="language-python">from typing import Literal
+from langgraph.graph import StateGraph, START, END, MessagesState
+from langgraph.prebuilt import ToolNode
+
+tools = [get_weather, search_flights]
+model_with_tools = model.bind_tools(tools)
+
+# MessagesState 是内置状态：自带一个会自动累加的 messages 列表
+def call_model(state: MessagesState):
+    return {"messages": [model_with_tools.invoke(state["messages"])]}
+
+# 条件边：模型若请求了工具就去 tools 节点，否则结束
+def should_continue(state: MessagesState) -> Literal["tools", END]:
+    last = state["messages"][-1]
+    return "tools" if last.tool_calls else END
+
+builder = StateGraph(MessagesState)
+builder.add_node("model", call_model)
+builder.add_node("tools", ToolNode(tools))     # 内置节点，自动执行工具
+builder.add_edge(START, "model")
+builder.add_conditional_edges("model", should_continue)
+builder.add_edge("tools", "model")             # 工具执行完回到模型，形成循环
+
+agent = builder.compile()
+for step in agent.stream(
+    {"messages": [("human", "北京天气如何，有航班吗？")]},
+    stream_mode="values",
+):
+    step["messages"][-1].pretty_print()</code></pre>
+    </div>
+    <div class="viz"><div class="viz-flow">
+      <div class="viz-node"><div class="t">START</div><div class="m">→ model</div><div class="d"></div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="viz-node" style="border-color:var(--accent)"><div class="t">node</div><div class="m">model</div><div class="d">决定：答复 or 调工具</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M4 12l4-4M4 12l4 4"/></svg></div>
+      <div class="viz-node"><div class="t">node</div><div class="m">tools</div><div class="d">执行→回到 model</div></div>
+    </div></div>
+  </section>
+
+  <!-- 09 高阶 -->
+  <section class="sec" id="advanced">
+    <div class="sec-head">
+      <div class="sec-num">09</div>
+      <div><h2>高阶：持久化 · 人类介入 · 多智能体</h2><div class="en">Production Patterns</div></div>
+    </div>
+
+    <h3><span class="dot"></span>持久化（Checkpointer）：真正的记忆</h3>
+    <p>给 <code>compile</code> 传一个 <b>checkpointer</b>，图的每一步状态都会被保存。之后用同一个 <code>thread_id</code> 调用，就能自动续上上次的对话——这就是生产级记忆的实现方式。</p>
+    <div class="code" data-file="persist.py">
+<pre><code class="language-python">from langgraph.checkpoint.memory import InMemorySaver
+
+checkpointer = InMemorySaver()          # 生产用 SqliteSaver / PostgresSaver
+agent = builder.compile(checkpointer=checkpointer)
+
+config = {"configurable": {"thread_id": "user-42"}}   # 会话标识
+
+agent.invoke({"messages": [("human", "我叫小明")]}, config)
+resp = agent.invoke({"messages": [("human", "我叫什么？")]}, config)
+print(resp["messages"][-1].content)     # -> 你叫小明（跨调用自动记住）</code></pre>
+    </div>
+    <div class="box tip">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      <div><h5>换一行即上线</h5><p><code>InMemorySaver</code> → <code>from langgraph.checkpoint.sqlite import SqliteSaver</code> 或 <code>...postgres import PostgresSaver</code>，即可跨进程、跨重启持久化。不同 <code>thread_id</code> = 不同用户/会话，天然隔离。</p></div>
+    </div>
+
+    <h3><span class="dot"></span>人类介入（Human-in-the-loop）</h3>
+    <p>关键操作（如发邮件、下单、删数据）前，让图<b>暂停等待人类确认</b>。用 <code>interrupt()</code> 中断，用 <code>Command</code> 恢复。这依赖 checkpointer 保存暂停时的状态。</p>
+    <div class="code" data-file="hitl.py">
+<pre><code class="language-python">from langgraph.types import interrupt, Command
+
+def confirm_action(state: State):
+    # 执行到这里会暂停，把 payload 抛给外部等待人工输入
+    decision = interrupt({"question": "确认发送这封邮件？", "draft": state["draft"]})
+    if decision == "yes":
+        return {"status": "已发送"}
+    return {"status": "已取消"}
+
+# 运行到中断点会停下
+graph.invoke({"draft": "..."} , config)
+
+# 人类做出决定后，用 Command(resume=...) 继续
+graph.invoke(Command(resume="yes"), config)</code></pre>
+    </div>
+
+    <h3><span class="dot"></span>流式模式</h3>
+    <p>LangGraph 的 <code>stream</code> 支持多种粒度，满足不同 UI 需求：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>stream_mode</th><th>产出内容</th><th>典型用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>"values"</code></td><td>每步之后的<b>完整状态</b></td><td>展示整体进度</td></tr>
+        <tr><td><code>"updates"</code></td><td>每个节点<b>本次的增量更新</b></td><td>看是哪个节点在动</td></tr>
+        <tr><td><code>"messages"</code></td><td>LLM 逐 <b>token</b> 输出</td><td>聊天打字机效果</td></tr>
+        <tr><td><code>"custom"</code></td><td>节点内自定义推送的数据</td><td>进度条 / 中间产物</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3><span class="dot"></span>多智能体协作</h3>
+    <p>单个智能体工具太多会「精神分裂」。更好的做法是拆成多个<b>各司其职的智能体</b>，由一个 <b>supervisor（主管）</b> 决定把任务派给谁。LangGraph 用图自然表达这种编排。</p>
+    <div class="viz"><div class="viz-flow">
+      <div class="viz-node" style="border-color:var(--accent)"><div class="t">supervisor</div><div class="m">主管</div><div class="d">分派任务</div></div>
+      <div class="viz-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 7l3-3M4 7l3 3M20 17H4M20 17l-3-3M20 17l-3 3"/></svg></div>
+      <div class="viz-node"><div class="t">agent</div><div class="m">研究员</div><div class="d">检索资料</div></div>
+      <div class="viz-node"><div class="t">agent</div><div class="m">程序员</div><div class="d">写/跑代码</div></div>
+    </div></div>
+    <div class="code" data-file="multi_agent.py">
+<pre><code class="language-python"># 高层封装：langgraph-supervisor 直接搭主管式多智能体
+# pip install langgraph-supervisor
+from langgraph_supervisor import create_supervisor
+from langgraph.prebuilt import create_react_agent
+
+research_agent = create_react_agent(
+    model, tools=[web_search], name="researcher",
+    prompt="你是资料研究员，只负责检索与总结事实。",
+)
+coding_agent = create_react_agent(
+    model, tools=[run_python], name="coder",
+    prompt="你是工程师，只负责编写与执行代码。",
+)
+
+supervisor = create_supervisor(
+    agents=[research_agent, coding_agent],
+    model=model,
+    prompt="你是主管，根据任务把工作分派给 researcher 或 coder。",
+).compile()
+
+result = supervisor.invoke({"messages": [("human", "查一下最新的 LangGraph 版本并写个安装脚本")]})
+print(result["messages"][-1].content)</code></pre>
+    </div>
+    <div class="box key">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+      <div><h5>子图（Subgraph）</h5><p>每个智能体本身就是一张图，可作为<b>节点</b>嵌入更大的图。这种「图套图」让你能把复杂系统模块化、分别测试、分别复用。</p></div>
+    </div>
+
+    <h3><span class="dot"></span>Deep Agents：面向长时任务的自治智能体</h3>
+    <p>官方的 <code>deepagents</code> 把「规划（todo 列表）+ 子智能体 + 文件系统 + 长上下文管理」打包，适合<b>开放式、长时间运行</b>的复杂任务（如深度研究、代码重构）。</p>
+    <div class="code sh" data-file="终端">
+<pre><code class="language-bash">pip install deepagents</code></pre>
+    </div>
+    <div class="code" data-file="deep_agent.py">
+<pre><code class="language-python">from deepagents import create_deep_agent
+
+def internet_search(query: str) -> str:
+    """联网搜索。"""
+    ...
+
+agent = create_deep_agent(
+    tools=[internet_search],
+    instructions="你是一名深度研究员，先规划再执行，必要时拆分子任务。",
+)
+
+result = agent.invoke({"messages": [("human", "写一份关于 AI 智能体框架的调研报告")]})
+print(result["messages"][-1].content)</code></pre>
+    </div>
+  </section>
+
+  <!-- 10 生产化 -->
+  <section class="sec" id="prod">
+    <div class="sec-head">
+      <div class="sec-num">10</div>
+      <div><h2>可观测 · 评估 · 部署</h2><div class="en">Observe, Evaluate &amp; Deploy</div></div>
+    </div>
+    <p>能跑起来只是开始。要上线，你还需要<b>看清它、量化它、稳住它</b>——这是 LangSmith 与 LangGraph Platform 的舞台，对应官方生命周期里的 <b>Test / Deploy / Monitor / Iterate</b>。</p>
+
+    <h3><span class="dot"></span>LangSmith 追踪：一次配置，全程可见</h3>
+    <p>只要设置了环境变量，你之前写的所有链和图都会<b>自动</b>上报到 LangSmith——无需改一行业务代码。你能看到每一步的输入输出、token 消耗、延迟、错误堆栈。</p>
+    <div class="code sh" data-file="终端 · 开启追踪">
+<pre><code class="language-bash">export LANGSMITH_TRACING="true"
+export LANGSMITH_API_KEY="lsv2_..."
+export LANGSMITH_PROJECT="my-agent"   # 可选：项目名</code></pre>
+    </div>
+
+    <h3><span class="dot"></span>评估（Evaluation）：用数据说话</h3>
+    <p>凭感觉调 prompt 不可靠。建立<b>数据集 + 评估器</b>，每次改动都跑一遍，回归有据可依。</p>
+    <div class="code" data-file="eval.py">
+<pre><code class="language-python">from langsmith import Client
+
+client = Client()
+
+# 1) 建一个小数据集（输入 -> 期望输出）
+dataset = client.create_dataset("qa-smoke")
+client.create_examples(
+    dataset_id=dataset.id,
+    examples=[
+        {"inputs": {"question": "LangGraph 是做什么的？"},
+         "outputs": {"answer": "用状态图编排智能体"}},
+    ],
+)
+
+# 2) 定义评估器：判断输出是否包含关键要点
+def correctness(outputs: dict, reference_outputs: dict) -> bool:
+    return "状态图" in outputs["answer"] or "图" in outputs["answer"]
+
+# 3) 跑评估
+client.evaluate(
+    lambda inputs: {"answer": rag_chain.invoke(inputs["question"])},
+    data="qa-smoke",
+    evaluators=[correctness],
+)</code></pre>
+    </div>
+
+    <h3><span class="dot"></span>部署</h3>
+    <p>LangGraph 应用可部署为带持久化、支持长任务与流式的服务。核心是把图暴露为 API。</p>
+    <div class="code" data-file="langgraph.json">
+<pre><code class="language-json">{
+  "dependencies": ["."],
+  "graphs": {
+    "agent": "./app/graph.py:graph"
+  },
+  "env": ".env"
+}</code></pre>
+    </div>
+    <div class="code sh" data-file="终端 · 本地起服务">
+<pre><code class="language-bash">pip install "langgraph-cli[inmem]"
+langgraph dev          # 本地启动，自带调试 UI 与 API
+# 生产：langgraph build / 部署到 LangGraph Platform 或自托管</code></pre>
+    </div>
+
+    <h3><span class="dot"></span>高阶最佳实践清单</h3>
+    <ul>
+      <li><b>先小后大：</b>能用一条 LCEL 链解决就别上图；需要循环/分支/暂停时才引入 LangGraph。</li>
+      <li><b>状态设计优先：</b>图的可维护性取决于 <code>State</code> 的设计。用清晰的 reducer（如 <code>add_messages</code>）管理累加字段。</li>
+      <li><b>工具要「窄而清」：</b>每个工具职责单一、docstring 写清楚——模型靠它决定调用。</li>
+      <li><b>始终开 LangSmith：</b>智能体的行为是涌现的，没有追踪等于盲飞。</li>
+      <li><b>为循环设护栏：</b>给智能体设最大步数 / 递归上限，防止无限循环烧钱。</li>
+      <li><b>关键动作加人类介入：</b>不可逆操作前用 <code>interrupt</code> 卡一道人工确认。</li>
+      <li><b>先评估后上线：</b>把典型 case 沉淀成数据集，把「感觉变好了」变成「指标涨了」。</li>
+    </ul>
+    <div class="box tip">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div><h5>恭喜，你已走完从零到高阶</h5><p>你现在掌握了：模型调用 → 提示词 → LCEL 链 → 工具 → RAG → 记忆 → 状态图 → 智能体 → 多智能体 → 持久化与部署。接下来最好的学习方式是——<b>挑一个真实需求，动手做一个。</b></p></div>
+    </div>
+  </section>
+
+  <!-- 11 面试 -->
+  <section class="sec" id="interview">
+    <div class="sec-head">
+      <div class="sec-num">11</div>
+      <div><h2>面试高频与真题冲刺</h2><div class="en">Interview Cheat Sheet</div></div>
+    </div>
+    <p>近半年 LangChain/LangGraph 很少单独考「八股」，几乎都嵌在<b>大模型应用 / Agent 岗</b>里问。真正卡人的不是「Chain 是什么」，而是：<b>为什么用 LangGraph、State 怎么设计、死循环/失败重试怎么兜、HITL、RAG 评估，以及简历项目能不能被追问穿</b>。中小厂还会追 MCP / Skills；大厂 Agent 面（尤其美团）会把上下文压缩、工具历史、评测、权限隔离挖得很深。</p>
+    <div class="box warn">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4.5M12 17.6h.01"/></svg></div>
+      <div><h5>面试官真正想听的</h5><p>不要只会「拼 Memory + Model + Tool」。要能讲清<b>技术选型的边界</b>（何时线性 Chain、何时上 Graph）、<b>失败与异常路径</b>（重试、fallback、死循环、权限），以及<b>怎么量化效果</b>（评测指标）。这三点决定你是「用过」还是「懂」。</p></div>
+    </div>
+
+    <!-- 1 对比 -->
+    <h3><span class="dot"></span>① LangChain vs LangGraph（几乎必问）</h3>
+    <p><b>一句话定位：</b>LangChain = <b>组件库</b>（模型适配、工具封装、Memory、RAG）；LangGraph = <b>工作流运行时</b>（状态图、分支循环、持久化、可恢复）。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>维度</th><th>LangChain</th><th>LangGraph</th></tr></thead>
+      <tbody>
+        <tr><td>定位</td><td>组件与快速原型（LCEL 线性链）</td><td>有状态、可循环、可恢复的生产工作流</td></tr>
+        <tr><td>控制流</td><td>线性 DAG，一次性走完</td><td>状态图，支持循环 / 条件分支 / 回跳</td></tr>
+        <tr><td>状态</td><td>无（或靠 Memory 组件外挂）</td><td>一等公民：显式 State + reducer</td></tr>
+        <tr><td>持久化</td><td>无原生断点续跑</td><td>checkpointer 快照、Time Travel、HITL</td></tr>
+        <tr><td>适用</td><td>RAG 问答、简单工具调用、Demo</td><td>多步 Agent、人工审批、多 Agent、长任务</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>什么时候上 Graph：</b>需要循环、条件分支、多步工具、人工审批、故障恢复、多 Agent、长任务时——别硬用线性 Chain。<b>真实开发路径（中小厂口径）：</b>Dify/LangChain 快速原型 → 复杂业务上 LangGraph（状态、多步规划）→ 稳定后抽成自研轻量链路、裸调 LLM API。</p>
+    <h4>真题原话</h4>
+    <div class="quotes">
+      <div class="quote"><p>介绍 LangChain 和 LangGraph，State 怎么处理？</p><span class="src"><span class="tag wy">网易</span>《网不易面经》</span></div>
+      <div class="quote"><p>langchain/langgraph 的区别；langgraph 踩坑。</p><span class="src"><span class="tag big">某大厂一面</span>小陈要努力</span></div>
+      <div class="quote"><p>项目用什么框架？langchain 和 langgraph 分别做什么？项目里怎么体现 langgraph 的循环？</p><span class="src"><span class="tag cy">词元无限一面</span>06-12</span></div>
+      <div class="quote"><p>为什么用 LangGraph？有什么缺点？是否过度设计？为什么不直接用 Claude Code 或公司内部 Agent？</p><span class="src"><span class="tag mt">美团 Agent 一面</span>07-11</span></div>
+    </div>
+
+    <!-- 2 八股 12问 -->
+    <h3><span class="dot"></span>② LangGraph 八股 · 高频 12 问（点开看答案）</h3>
+    <div class="faq">
+      <details><summary><span class="q">Q1</span>LangGraph 是什么？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>面向<b>长时间运行、有状态 Agent</b> 的低级编排框架。把应用建模成<b>状态图</b>（节点 + 边），原生支持循环、条件分支、持久化、人工介入。定位比「拼链」更底层、更可控。</p></div></details>
+      <details><summary><span class="q">Q2</span>为什么不用普通 Chain？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>Chain 是<b>线性 DAG</b>，无法优雅表达循环与条件回跳。而 Agent 要「思考—行动—反思」<b>反复迭代到成功</b>，还要中途暂停 / 恢复 / 按状态动态路由——这些正是 Graph 擅长、Chain 做不了的。</p></div></details>
+      <details><summary><span class="q">Q3</span>StateGraph 三件套？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>State</b>（贯穿全程的共享数据 schema，通常 <code>TypedDict</code>）、<b>Node</b>（读写 state 的普通函数）、<b>Edge</b>（固定边 / 条件边，控制流转）。</p></div></details>
+      <details><summary><span class="q">Q4</span>节点函数返回什么？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>返回<b>「要更新的那部分 state」的 dict</b>（partial update），由 reducer 合并进全局 state——<b>不是</b>最终字符串。例如 <code>{"messages": [ai_msg]}</code>，配合 <code>add_messages</code> reducer 自动追加。</p></div></details>
+      <details><summary><span class="q">Q5</span>条件边解决什么？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>动态路由</b>：根据当前 state（常是 LLM 的输出）决定下一跳——去<b>调工具 / 重试 / 结束</b>。这是循环与分支的开关，也是「LLM 决定下一步走哪」的落点。</p></div></details>
+      <details><summary><span class="q">Q6</span>checkpointer vs store？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>checkpointer</b>：存单个 <code>thread</code> 的运行快照 → 短期记忆、断点续跑、Time Travel、HITL。<br><b>store</b>：<b>跨 thread</b> 的长期记忆（用户偏好、事实）。二者<b>不要混用</b>。</p></div></details>
+      <details><summary><span class="q">Q7</span>thread_id 有什么用？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>会话 / 运行的<b>隔离标识</b>。checkpointer 按 <code>thread_id</code> 存取状态，实现<b>多用户隔离</b>与<b>断点续跑</b>；换个 id 就是全新会话。</p></div></details>
+      <details><summary><span class="q">Q8</span>HITL 怎么实现？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><code>interrupt()</code> 在节点内暂停并把 payload 抛给外部 → checkpointer <b>保存现场</b> → 人工决定后用 <code>Command(resume=...)</code> 恢复。<b>前提是配了 checkpointer</b>；<code>interrupt</code> 不要乱包在 try/except 里。</p></div></details>
+      <details><summary><span class="q">Q9</span>怎么避免 Agent 死循环？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>四道护栏：明确的 <b>END 条件</b>、设 <code>recursion_limit</code> / <b>最大迭代步数</b>、<b>错误分支兜底</b>、关键动作加<b>人工审批</b>。再配合「同一工具重复失败 N 次就换策略/终止」。</p></div></details>
+      <details><summary><span class="q">Q10</span>Streaming 有什么用？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>边跑边出：<code>messages</code>（token 级打字机）、<code>updates</code>（节点级增量）、<code>values</code>（完整状态）。作用是<b>提升体验、便于调试、支持早停</b>，长任务尤其重要。</p></div></details>
+      <details><summary><span class="q">Q11</span>Time Travel 是什么？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>基于 checkpoint <b>回到任意历史状态</b>，修改后 fork 重跑。用于<b>调试、纠偏、"如果当时换个决定会怎样"</b>的重放。</p></div></details>
+      <details><summary><span class="q">Q12</span>什么场景才选 LangGraph？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>循环 / 多步工具 / 条件分支 / 人工审批 / 故障恢复 / 多 Agent / 长任务。<b>简单一次性问答或线性 RAG，用 Chain 即可</b>——否则就是「过度设计」，这也是面试官的追问点。</p></div></details>
+    </div>
+    <div class="box warn">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4.5M12 17.6h.01"/></svg></div>
+      <div><h5>工程加分坑（说出来就是加分项）</h5><p>State 过大 · 没有终止条件 · 工具权限不可控 · 没有 checkpoint · 节点太粗 · 缺 tracing · 短记忆/长记忆混用 · <b>只会 <code>create_react_agent</code> 却讲不清 StateGraph</b>。</p></div>
+    </div>
+    <h4>某大厂追问更狠</h4>
+    <div class="faq">
+      <details><summary><span class="q">追</span>AgentState 的作用？为什么不用全局变量？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>把状态<b>显式化、可序列化</b>——才能被 checkpointer 快照、恢复、Time Travel。全局变量<b>无法持久化、线程不安全、破坏并发隔离与可测试性</b>，多用户/多 thread 直接串数据。</p></div></details>
+      <details><summary><span class="q">追</span>整体失败重试（node / RAG 链 / tools）怎么做？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>分层：节点级 <code>try</code> + 重试策略（<b>指数退避</b>）、工具/检索<b>幂等设计</b>、超过阈值走 <b>fallback 分支</b>；配合 checkpoint 可从失败点续跑而非从头再来。</p></div></details>
+      <details><summary><span class="q">追</span>fallback 怎么做？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>备用模型（主模型超时/限流切小模型）、备用工具、降级检索（向量→关键词→搜索 API）、最终<b>回退到人工</b> 或 明确回复「无法完成」。LCEL 有 <code>.with_fallbacks([...])</code>。</p></div></details>
+      <details><summary><span class="q">追</span>上下文压缩方式与优劣？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>Trim 截断</b>：快，但丢信息；<b>Summary 摘要</b>：省 token，但可能丢细节、<b>丢工具调用历史</b>；<b>外部记忆检索</b>：可扩展，但增延迟、依赖检索质量。生产常「最近 N 轮原文 + 更早摘要 + 外部长记忆」组合。</p></div></details>
+    </div>
+
+    <!-- 3 Agent 工程 -->
+    <h3><span class="dot"></span>③ 状态 · 上下文 · 死循环（Agent 工程）</h3>
+    <div class="faq">
+      <details><summary><span class="q">Q</span>状态爆炸 / 上下文溢出怎么解？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>三板斧：① <b>严格 State Schema</b>（TypedDict 只留核心变量）；② 按语义 <b>trim</b>（System + 最近 N 轮 + 当前目标）；③ <b>Summary Buffer</b> 把旧对话摘要进头部。</p></div></details>
+      <details><summary><span class="q">Q</span>工具调用可靠性怎么保证？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>JSON Mode / 强类型</b> 约束参数 → 高风险操作走 <b>HITL</b> → 参数非法时把<b>报错回喂 LLM 自我修复</b>，而不是直接崩。</p></div></details>
+      <details><summary><span class="q">Q</span>ReAct 循环 vs Plan &amp; Execute，各适合什么？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>ReAct</b>（边想边做）：适合<b>探索式、步骤不确定、工具少</b>的任务，灵活但可能绕路。<b>Plan &amp; Execute</b>（先规划再执行）：适合<b>复杂多步、可并行、需可控/可审计</b>的任务，token 更省、更稳，但计划错了纠偏成本高。</p></div></details>
+      <details><summary><span class="q">Q</span>上下文怎么分层组装？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>分四层：<b>System</b>（角色/规则）+ <b>Memory</b>（长/短记忆）+ <b>Tools Result</b>（工具结果）+ <b>Conversation</b>（当前对话）。每层可独立裁剪与优先级排序。</p></div></details>
+      <details><summary><span class="q">Q</span>压缩后丢了工具调用历史 → 模型重复调工具，怎么办？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>关键坑。做法：摘要时<b>保留结构化的工具调用记录</b>（调了什么工具、关键入参、结果要点）；工具结果<b>单独存储、按需检索</b>而非全塞进 prompt；对已完成动作<b>打标记/去重</b>，让模型知道「这步做过了」。</p></div></details>
+      <details><summary><span class="q">Q</span>长期运行上下文膨胀？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>滚动摘要</b>（旧内容持续压缩）+ <b>外部记忆</b>（向量库存事实，按需召回）+ <b>分段 checkpoint</b>（阶段性落盘，释放上下文）。</p></div></details>
+      <details><summary><span class="q">Q</span>Multi-Agent 通信与 Subagent 设计，怎么减少冗余？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>supervisor 编排</b> 分派任务；Agent 间用<b>结构化消息协议</b>而非塞整段历史；<b>只传必要上下文</b>（任务 + 相关结论）降低通信冗余；每个 Subagent 封成<b>子图</b>，独立测试、复用。</p></div></details>
+    </div>
+
+    <!-- 4 RAG -->
+    <h3><span class="dot"></span>④ RAG（往往比框架 API 问得还多）</h3>
+    <div class="faq">
+      <details><summary><span class="q">Q</span>为什么用 RAG，不直接把文档塞进上下文？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>① <b>token 成本 / 上限</b>装不下大知识库；② 知识<b>可动态更新</b>不用重训；③ <b>降低幻觉</b>、可<b>溯源引用</b>；④ 长文档「大海捞针」时模型<b>注意力衰减</b>，检索精准片段效果更好。</p></div></details>
+      <details><summary><span class="q">Q</span>召回：稠密 / 稀疏 / 混合？要不要 Rerank？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>稠密</b>（向量/语义，抓同义）+ <b>稀疏</b>（BM25/关键词，抓专有名词、代码）→ <b>混合</b>互补最稳；再上 <b>Rerank</b> 精排提升 top-k 命中。chunk 建议 <b>Layout-Aware</b> 切分，别按字符数切断表格/代码块。</p></div></details>
+      <details><summary><span class="q">Q</span>召回为空怎么办？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>兜底策略：放宽阈值 / 扩大 k、<b>Query Rewrite</b> 重写再检索、降级走搜索 API，实在没有就<b>明确说「知识库里没有」</b>而不是硬编。</p></div></details>
+      <details><summary><span class="q">Q</span>多个 chunk 互相冲突，听谁的？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>元数据加权</b>（按时效 / 权威度排序）→ 让模型<b>多来源辩论</b>取信度高者 → <b>强制引用来源</b>，把裁决依据透明化。</p></div></details>
+      <details><summary><span class="q">Q</span>多租户 / 权限隔离怎么做？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>向量侧带 <b>ACL metadata</b>，检索时<b>注入当前用户 Filter</b>（库层过滤）。<b>不能只靠 prompt 防越权</b>——prompt 能被绕过，过滤必须在检索层硬做。</p></div></details>
+      <details><summary><span class="q">Q</span>知识库更新很快怎么办？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p>强时效问题<b>走 API / 实时搜索</b>而非向量库；用 <b>Kafka 等做增量 embedding</b>；配 <b>TTL + 缓存失效</b> 保证不读到过期数据。</p></div></details>
+      <details><summary><span class="q">Q</span>怎么提升准确度 &amp; 怎么评估？<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="a"><p><b>提升</b>：Layout-Aware 切分 → Hybrid + Rerank + Query Expansion → <b>Self-RAG</b>（生成前自检「检索够不够 / 有没有幻觉」）。<b>评估</b>：生产更 care <b>faithfulness（忠实度）/ answer relevancy（相关性）</b>，不只是 recall/precision；可用 RAGAS 之类框架。</p></div></details>
+    </div>
+
+    <!-- 5 Memory/HITL/评测 -->
+    <h3><span class="dot"></span>⑤ Memory · HITL · 可观测 · 评测</h3>
+    <ul>
+      <li><b>记忆分层：</b>短记忆用 <code>checkpointer + thread_id</code>；长记忆用 <code>store</code>（用户偏好、事实）。<b>不要混</b>。</li>
+      <li><b>Memory 取舍：</b>Buffer（全量历史，token 贵）/ Window（滑动窗口，线上常用）/ Summary（超长对话摘要）。</li>
+      <li><b>HITL 前提是持久化：</b>没有 checkpoint 就没法暂停后恢复；<code>interrupt</code> 别乱包在 try/except 里。</li>
+      <li><b>上线四件套：</b>streaming、tracing（模型 IO / 工具参数 / 耗时 / 错误）、error handling、<b>工具权限白名单</b>。</li>
+      <li><b>怎么量化 Agent：</b>任务成功率、平均推理步数、工具调用准确率、<b>影子测试</b>（线上真实流量灰度对比）。</li>
+      <li><b>美团还追：</b>Trace 怎么结构化、跨 Session 要不要记日志、评测数据集 / 沙箱 / 监控、幻觉原因与治理、部署并发与性能。</li>
+    </ul>
+
+    <!-- 6 公司真题速查 -->
+    <h3><span class="dot"></span>⑥ 公司真题速查</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>公司 / 时间</th><th>与 LC/LG 直接相关的问法</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag mt">美团 Agent 一面</span><br><small style="color:var(--faint)">07-11 · 约 38 题</small></td><td>为什么 LangGraph、是否过度设计；Skill vs MCP vs CLI；ReAct / Plan-Execute；上下文压缩与工具历史；RAG 全链路；Memory；评测与部署</td></tr>
+        <tr><td><span class="tag wy">网易</span><br><small style="color:var(--faint)">后端实习向</small></td><td>LC/LG + State；失败修复再失败怎么办；向量库选型；上下文裁剪与 token / 延迟；RAG 更新；MCP 底层；LLM IO 会不会把服务器打满</td></tr>
+        <tr><td><span class="tag big">某大厂一面</span></td><td>LC vs LG、踩坑、AgentState vs 全局变量、fallback、重试；手撕二叉树蛇形遍历</td></tr>
+        <tr><td><span class="tag cy">词元无限</span><br><small style="color:var(--faint)">AI Coding · 06-12</small></td><td>LC vs LG、RAG 原理、自己实现 RAG、数据流、Graph 循环如何体现；无 coding</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box key">
+      <div class="b-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+      <div><h5>简历项目防追问穿</h5><p>面试官最爱顺着简历挖：<b>「项目里 langgraph 的循环体现在哪？」「State 里放了什么？为什么这么设计？」「失败/超时怎么处理？」「怎么证明比裸调 LLM 好？」</b> 准备时，为每个项目想清楚：<b>选型理由 → State 设计 → 异常路径 → 量化指标</b>。能把这四条讲圆，基本就穿不透了。</p></div>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="foot-in">
+    <h3>继续深入</h3>
+    <p>本教程以官方内容为基础整理，代码示例基于主流版本编写；API 可能随版本演进，请以官方文档为准。动手实践是掌握智能体开发的唯一捷径。</p>
+    <div class="foot-links">
+      <a href="https://python.langchain.com" target="_blank" rel="noopener">LangChain 文档 ↗</a>
+      <a href="https://langchain-ai.github.io/langgraph/" target="_blank" rel="noopener">LangGraph 文档 ↗</a>
+      <a href="https://docs.smith.langchain.com" target="_blank" rel="noopener">LangSmith ↗</a>
+      <a href="https://www.langchain.com/" target="_blank" rel="noopener">langchain.com ↗</a>
+    </div>
+    <div class="foot-bot">
+      <span>LangChain &amp; LangGraph · 从零到高阶实战教程</span>
+      <span>Build → Test → Deploy → Monitor → Iterate</span>
+    </div>
+  </div>
+</footer>
+
+<button class="top" id="toTop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* 语法高亮 */
+if (window.hljs) { hljs.highlightAll(); }
+
+/* 给每个代码块加顶部栏 + 复制按钮 */
+(function(){
+  document.querySelectorAll('.code').forEach(function(box){
+    var fname = box.getAttribute('data-file') || 'code';
+    var bar = document.createElement('div');
+    bar.className = 'code-top';
+    bar.innerHTML = '<div class="dots"><i></i><i></i><i></i></div>'
+      + '<span class="fname">' + fname + '</span>'
+      + '<button class="cp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button>';
+    box.insertBefore(bar, box.firstChild);
+    var btn = bar.querySelector('.cp');
+    btn.addEventListener('click', function(){
+      var code = box.querySelector('code');
+      navigator.clipboard.writeText(code.innerText).then(function(){
+        btn.classList.add('ok');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>已复制';
+        showToast('代码已复制到剪贴板');
+        setTimeout(function(){
+          btn.classList.remove('ok');
+          btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制';
+        }, 1600);
+      });
+    });
+  });
+})();
+
+/* 阅读进度条 */
+var progress = document.getElementById('progress');
+var toTop = document.getElementById('toTop');
+function onScroll(){
+  var h = document.documentElement;
+  var scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight);
+  progress.style.width = (scrolled * 100) + '%';
+  toTop.classList.toggle('on', h.scrollTop > 600);
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+toTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+/* TOC 高亮当前章节 */
+var tocLinks = Array.from(document.querySelectorAll('#toc a'));
+var sections = tocLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+var obs = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      var id = e.target.getAttribute('id');
+      tocLinks.forEach(function(a){
+        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, {rootMargin: '-20% 0px -70% 0px'});
+sections.forEach(function(s){ if(s) obs.observe(s); });
+
+/* 移动端菜单 */
+var burger = document.getElementById('burger');
+var navlinks = document.getElementById('navlinks');
+burger.addEventListener('click', function(){ navlinks.classList.toggle('open'); });
+navlinks.querySelectorAll('a').forEach(function(a){
+  a.addEventListener('click', function(){ navlinks.classList.remove('open'); });
+});
+
+/* toast */
+var toast = document.getElementById('toast');
+var toastTimer;
+function showToast(msg){
+  toast.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' + msg;
+  toast.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 1800);
+}
+</script>
+</body>
+</html>
